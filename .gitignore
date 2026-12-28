@@ -1,0 +1,67 @@
+# This repository is public and holds the research work only: report, theory, schematics, simulation, data.
+# It works as an allow-list: EVERYTHING is ignored unless a line starting with "!" lets it in.
+# So a new parts list, build note or raw file stays private until it is added here on purpose.
+# (Ignored files stay on disk. Parts lists, build and demo guides, wiring, task notes, photos, vendor
+#  datasheets, other people's reports and the raw waveforms are all left out by this rule.)
+
+/*
+!/.gitignore
+!/requirements.txt
+!/V2_Design/
+
+# ---- V2_Design: calculations and the reasons behind the design ----
+/V2_Design/*
+!/V2_Design/DESIGN_RATIONALE.md
+!/V2_Design/design_calc.py
+!/V2_Design/loss_calc.py
+
+# ---- Report: text, figures, the scripts that make them, and the finished PDF ----
+!/V2_Design/report/
+!/V2_Design/share/
+/V2_Design/share/*
+!/V2_Design/share/REPORT_V2.pdf
+
+# ---- Schematics, the netlist they come from, and the layout pictures shown in Appendix B of the report ----
+!/V2_Design/schematic/
+!/V2_Design/board/
+/V2_Design/board/*
+!/V2_Design/board/netlist.py
+!/V2_Design/board/schematic.py
+!/V2_Design/board/check_vs_sim.py
+!/V2_Design/board/*_layout_top.png
+!/V2_Design/board/*_layout_bottom.png
+
+# ---- Simulation: models, cases, exact netlists, analysis, results and the data behind the figures ----
+!/V2_Design/sim/
+/V2_Design/sim/*
+!/V2_Design/sim/gen.py
+!/V2_Design/sim/cases.py
+!/V2_Design/sim/ltspice.py
+!/V2_Design/sim/run.py
+!/V2_Design/sim/run_all.py
+!/V2_Design/sim/rawread.py
+!/V2_Design/sim/analyze.py
+!/V2_Design/sim/make_tables.py
+!/V2_Design/sim/filter_opt.py
+!/V2_Design/sim/filter_opt_dc.py
+!/V2_Design/sim/[sfgxtudb][0-9][0-9]_*.cir
+!/V2_Design/sim/bench/
+!/V2_Design/sim/results/
+!/V2_Design/sim/figcache/
+
+# ---- Never, wherever they are (these lines must stay last) ----
+__pycache__/
+*.pyc
+*.raw
+*.log
+*.db
+*.fft
+*.bak
+*.bak_*
+*.bak[0-9]*
+*.tmp
+_report_tmp.html
+.vscode/
+.claude/
+Thumbs.db
+desktop.ini

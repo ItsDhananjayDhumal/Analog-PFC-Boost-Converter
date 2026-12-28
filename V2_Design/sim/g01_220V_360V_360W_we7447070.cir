@@ -1,0 +1,171 @@
+* V2 PFC full switching model: g01_220V_360V_360W_we7447070
+Vs ls nn SINE(0 311.1269837220809 50.0)
+Rln1 ls 0 10Meg
+Rln2 nn 0 10Meg
+Rline ls l0 0.3
+Lline l0 l1 2e-05
+CX1 l1 nn 1e-07
+RB1 l1 nn 660k
+Llk l1 l2 1e-05
+Rntc l2 l3 10
+Brl rl 0 V=if(V(go)>2,1,0)
+Rrl rl rld 10k
+Crl rld 0 1u
+Srel l2 l3 rld 0 SREL
+.model SREL SW(Ron=20m Roff=1G Vt=0.63 Vh=0.05)
+Db1 l3 brp DBR
+Db2 nn brp DBR
+Db3 bneg l3 DBR
+Db4 bneg nn DBR
+Ldc brp ldcm Flux=0.000442*atan(x/4.42)
+Rldc ldcm bus 0.035
+Rpdc brp bus 100
+.model DBR D(Is=10n N=1.8 Rs=10m Cjo=100p BV=1000)
+CBUS bus bneg 1e-06
+Cdb bus db 2.2e-07
+Rdb db bneg 68.0
+RSH 0 bneg 0.1
+L2 bus sw 0.0005 Rser=0.1
+M1 sw gate 0 0 IRF840X
+.model IRF840X VDMOS(Vto=3.5 Kp=3 Rd=1.5 Rs=50m Rg=1 Cgdmax=1.2n Cgdmin=15p a=0.3 Cgs=1.1n Cjo=500p m=0.5 Is=1n Rb=20m BV=500 tt=300n)
+D3 sw vo DMUR
+.model DMUR D(Is=200n Rs=20m N=2 Cjo=150p Vj=1.3 M=0.5 tt=50n BV=600 Iave=16)
+D2 brp vo D5408
+.model D5408 D(Is=10n N=1.7 Rs=20m tt=2u BV=1000)
+C1 vo cmid 1000u Rser=80m
+C2 cmid 0 1000u Rser=80m
+RBAL1 vo cmid 100k
+RBAL2 cmid 0 100k
+CHF vo 0 0.1u
+Bload vo 0 I=V(vo)*table(time,0,0.00277778,100,0.00277778)
+V12 p12 0 12
+Vp15 p15 0 15
+Vn15 n15 0 -15
+Bp5 p5 0 V=min(5,max(0,V(p12)-2))
+Bref1 ref1 0 V=min(2.495,0.2*V(p15))
+Bref2 ref2 0 V=min(2.495,0.2*V(p15))
+Rt1 vo vs1 470k
+Rt2 vs1 vs2 470k
+Rt3 vs2 vfb 470k
+Rbot vfb 0 9840.0
+Ro1 vo o1 470k
+Ro2 o1 o2 470k
+Ro3 o2 ovpa 470k
+Rx ovpa ovpb 196
+Ry ovpb 0 8988
+Dsl l2 lsen D4007
+Dsn nn lsen D4007
+.model D4007 D(Is=10n N=1.8 Rs=50m tt=3u Cjo=15p BV=1000)
+Rs1 lsen s1 390k
+Rs2 s1 s2 390k
+Rs3 s2 vsin 390k
+Rsb vsin 0 18k
+Csb vsin 0 2.2n
+XU1A ss vfb p15 n15 vea level2 Avol=200k GBW=3Meg Slew=13Meg Ilimit=25m Rail=1.5 Vos=0 En=0 Enk=0 In=0 Ink=0 Rin=1T
+Rz vfb za 220k
+Cz za vea 330n
+Cp vfb vea 27n
+DZ68 zm vea DZ68
+DZ24 zm vfb DZ24
+.model DZ68 D(BV=6.8 Ibv=1m Rs=5 Is=1n)
+.model DZ24 D(BV=2.4 Ibv=1m Rs=10 Is=1n)
+Rss ref1 ss 100k
+Css ss 0 0.47u
+Dss ss ssr D1N4148
+Rssr ssr go 1k
+Bw w 0 V=limit(V(vea)*V(vsin)/10+0.0,-11,11)
+XU1B 0 can p15 n15 ca level2 Avol=200k GBW=3Meg Slew=13Meg Ilimit=25m Rail=1.5 Vos=0 En=0 Enk=0 In=0 Ink=0 Rin=1T
+Rmo w can 22k
+Rci bneg can 2.2k
+Rf can cf 3.3k
+Cfz cf ca 8.2n
+Cfp can ca 1.8n
+Rdtc ca dtc 4.7k
+Ddtc 0 dtc DBAT
+Dz47 0 dtc DZ47
+.model DBAT D(Is=1u N=1.1 Rs=1 Cjo=10p)
+.model DZ47 D(BV=4.7 Ibv=1m Rs=10 Is=1n)
+.model D1N4148 D(Is=2.52n Rs=.568 N=1.752 Cjo=4p M=.4 tt=20n)
+Rfp p5 fault_n 10k
+Cfn fault_n 0 2.2n
+QF qc qb p5 0 PNPGEN
+Rqb qb fault_n 10k
+Rqc qc qd 220
+Dq qd dtc D1N4148
+.model PNPGEN PNP(Is=10f Bf=200 Vaf=50 Cjc=5p Cje=10p Tf=0.5n)
+Vsaw saw 0 PULSE(0 3 0 19.95u 50n 0 20u)
+Bpwm pwx 0 V=if(V(saw)>V(dtc)+0.11,1,0)
+Rpws pwx pwm 50
+Tdel pwm 0 pwmd 0 Td=5e-07 Z0=50
+Rpwt pwmd 0 50
+Rle p12 led_en 10k
+Bdrv gd 0 V=if(V(pwmd)>0.25,1,0)*if(V(led_en)>1.0,1,0)*if(V(p12)>9.5,V(p12),0)
+Rg gd gate 12
+Rgs gate 0 10k
+.model SCMP SW(Ron=50 Roff=100Meg Vt=0.5 Vh=0)
+Rdh1 ref2 dyp 4.7k
+Rdh2 fault_n dyp 750k
+Bcdyn cdyn 0 V=if(V(ovpa)>V(dyp),1,0)
+Rcdyn cdyn cdynd 1k
+Ccdyn cdynd 0 0.7n
+Scdyn fault_n 0 cdynd 0 SCMP
+Rlp ref2 latp 10k
+Rlpu p12 latch 10k
+Bclat clat 0 V=if(V(ovpb)>V(latp),1,0)
+Rclat clat clatd 1k
+Cclat clatd 0 0.7n
+Sclat latch 0 clatd 0 SCMP
+Dlat latp latm D1N4148
+QL latm qlb latch BC547B
+Rql zl qlb 10k
+Rql2 qlb latch 100k
+Dzl zl lz BZX84C8V2L
+Dlen len lz D1N4148
+.model BC547B NPN(IS=2.39E-14 NF=1.008 ISE=3.545E-15 NE=1.541 BF=294.3 IKF=0.1357 VAF=63.2 NR=1.004 ISC=6.272E-14 NC=1.243 BR=7.946 IKR=0.1144 VAR=25.9 RB=1 IRB=1.00E-06 RBM=1 RE=0.4683 RC=0.85 XTB=0 EG=1.11 XTI=3 CJE=1.358E-11 VJE=0.65 MJE=0.3279 TF=4.391E-10 XTF=120 VTF=2.643 ITF=0.7495 PTF=0 CJC=3.728E-12 VJC=0.3997 MJC=0.2955 XCJC=0.6193 TR=1.00E-32 CJS=0 VJS=0.75 MJS=0.333 FC=0.9579)
+.model BZX84C8V2L D(Is=.8n Rs=.5 Cjo=135p nbv=3 bv=8.2 Ibv=1m)
+Rlen p12 len 100k
+Clen len 0 10n
+Dlf fault_n latch D1N4148
+Dll led_en latch D1N4148
+Rocp1 bneg nocp 2.4k
+Rocp2 ref2 nocp 10k
+Cocp nocp 0 100p
+Docp 0 nocp DBAT
+Bcocp cocp 0 V=if(V(nocp)<0,1,0)
+Rcocp cocp cocpd 1k
+Ccocp cocpd 0 0.7n
+Scocp fault_n 0 cocpd 0 SCMP
+XU3A vsin hold p15 n15 pk level2 Avol=200k GBW=3Meg Slew=13Meg Ilimit=25m Rail=1.5 Vos=0 En=0 Enk=0 In=0 Ink=0 Rin=1T
+Dpk pk hold D1N4148
+Chold hold 0 1u
+Rbo1 hold bop 91k
+Rbo2 bop 0 270k
+Rboh bo bop 2.2Meg
+Rbopu p5 bo 10k
+Bcbo cbo 0 V=if(V(bop)<V(ref2),1,0)
+Rcbo cbo cbod 1k
+Ccbo cbod 0 0.7n
+Scbo bo 0 cbod 0 SCMP
+Dbt tmr bo D1N4148
+Ruv1 p12 uvp 33k
+Ruv2 uvp 0 10k
+Ruvpu p12 uv 10k
+Bcuv cuv 0 V=if(V(uvp)<V(ref2),1,0)
+Rcuv cuv cuvd 1k
+Ccuv cuvd 0 0.7n
+Scuv uv 0 cuvd 0 SCMP
+Dut tmr uv D1N4148
+Dul led_en uv D1N4148
+Rtm p12 tmr 1Meg
+Ctm tmr 0 47n
+Rgo p12 go 10k
+Bcgo cgo 0 V=if(V(tmr)<V(ref2),1,0)
+Rcgo cgo cgod 1k
+Ccgo cgod 0 0.7n
+Scgo go 0 cgod 0 SCMP
+Dlg led_en go D1N4148
+.lib UniversalOpAmp2.lib
+.save V(vo) I(L2) I(RSH) V(ls) V(nn) I(Rline) V(vea) V(w) V(ca) V(dtc) V(gate) V(fault_n) V(latch) V(go) V(ss) V(tmr) V(bo) V(hold) V(vsin) V(led_en) V(bus) I(D2) I(Rntc) I(Srel) V(len) I(Bload) V(uv) I(Ldc) I(Rpdc) I(Rdb)
+.options numdgt=7
+.tran 0 0.35 0.22999999999999998 0
+.end

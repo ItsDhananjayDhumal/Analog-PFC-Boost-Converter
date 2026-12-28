@@ -1,0 +1,25 @@
+* LED_EN worst case: TL494 sat 2.5 V (eout 9.5 V), LED VF raised to ~1.8 V at 10 mA via Rs=25
+* TL494 emitter output modelled as 12 V minus 1.65 V saturation (TI SLVS074J typ), 50 kHz, 50 % duty.
+* LED model fitted to TLP250H VF 1.57 V at 10 mA (Toshiba datasheet typ, in design_calc.py): Is=6.5e-16, N=2, Rs=2.
+* Case EN: LED_EN only pulled up (all protections idle).  Case DIS: LED_EN pulled down through a 1N4148 into an LM393
+* output sitting at VOL (0.15 V typical here, 0.4 V = datasheet max at 4 mA).  Temperatures 25 and 70 C.
+.param VOL=0.4 EN=1
+Vp12 p12 0 12
+Veo eout 0 PULSE(0 9.5 0 50n 50n 9.95u 20u)
+Rled eout leda 1k
+Dled leda ledk DTLP
+.model DTLP D(Is=6.5e-16 N=2 Rs=25)
+QE ledk qeb 0 BC547B
+Rqe1 led_en qeb 10k
+Rqe2 qeb 0 10k
+Rle p12 led_en 10k
+* pull-down path: diode into a comparator output at VOL (disabled when EN=1 by a 1 G resistor)
+Dll led_en lk 1N4148
+Rsw lk vol {if(EN, 1G, 1m)}
+Vvol vol 0 {VOL}
+.include bench_models.lib
+.options plotwinsize=0
+.step param EN list 1 0
+.step temp list 25 70
+.tran 0 200u 0 20n
+.end

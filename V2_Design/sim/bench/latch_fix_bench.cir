@@ -1,0 +1,39 @@
+* V2 latch-enable FIX bench: RLEN 1M -> 100k, CLEN 1u -> 10u, new DLEN 1N4148 (A len, K lz) in series with DZL
+* Steps: T1 = over-voltage event time. 0.5 s and 1.0 s: must NOT latch (not armed). 2 s and 3 s: must latch and hold.
+* At 15 s the 12 V is removed for 3 s (unplug), back at 18 s: the latch must be released afterwards.
+.param T1=3
+Vp12 p12 0 PWL(0 0 10m 12 15 12 15.05 0 18 0 18.01 12)
+Vref ref2 0 2.495
+Vp5 p5 0 5
+Vovp ovpb 0 PWL(0 2.27 {T1} 2.27 {T1+0.1m} 2.6 {T1+2m} 2.6 {T1+2.1m} 1.97)
+Bc c 0 V=if(V(ovpb)>V(latp),1,0)*if(V(p12)>3,1,0)
+Rc c cd 1k
+Cc cd 0 0.7n
+Sc latch 0 cd 0 SCMP
+.model SCMP SW(Ron=50 Roff=100Meg Vt=0.5 Vh=0)
+Rlp ref2 latp 10k
+Rlpu p12 latch 10k
+Dlat latp latm 1N4148
+QL latm qlb latch BC547B
+Rql zl qlb 10k
+Rql2 qlb latch 100k
+Dzl zl lz BZX84C8V2L
+Dlen len lz 1N4148
+Rlen p12 len 100k
+Clen len 0 10u
+Dlf fault_n latch 1N4148
+Rfp p5 fault_n 10k
+Dll led_en latch 1N4148
+Rle p12 led_en 10k
+.include bench_models.lib
+.step param T1 list 0.5 1.0 2 3
+.tran 0 22 0 500u
+.meas tran len_at_T1   FIND V(len) AT={T1}
+.meas tran latch_5ms   FIND V(latch) AT={T1+5m}
+.meas tran latch_1s    FIND V(latch) AT={T1+1}
+.meas tran latch_11s   FIND V(latch) AT=14.9
+.meas tran ib_hold     FIND Ib(QL) AT=14.9
+.meas tran ic_hold     FIND Ic(QL) AT=14.9
+.meas tran len_hold    FIND V(len) AT=14.9
+.meas tran latch_after FIND V(latch) AT=21.5
+.end

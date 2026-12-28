@@ -1,0 +1,39 @@
+* V2 latch-enable bench (phase 4): transistor-level QL / DZL / RLEN / CLEN, everything else as in sim/gen.py
+* Over-voltage pulse at T1 (2 ms at "396 V"), then the output sits at the mains peak (ovpb 1.97 V = ~311 V).
+* T1 = 0.5 s: before arming (must NOT latch).  T1 = 3 s: after arming (must latch and STAY latched).
+.param T1=3
+Vp12 p12 0 PWL(0 0 10m 12)
+Vref ref2 0 2.495
+Vp5 p5 0 5
+Vovp ovpb 0 PWL(0 2.27 {T1} 2.27 {T1+0.1m} 2.6 {T1+2m} 2.6 {T1+2.1m} 1.97)
+* LM393 B (open collector): output LOW while ovpb > latp
+Bc c 0 V=if(V(ovpb)>V(latp),1,0)
+Rc c cd 1k
+Cc cd 0 0.7n
+Sc latch 0 cd 0 SCMP
+.model SCMP SW(Ron=50 Roff=100Meg Vt=0.5 Vh=0)
+Rlp ref2 latp 10k
+Rlpu p12 latch 10k
+Dlat latp latm 1N4148
+QL latm qlb latch BC547B
+Rql zl qlb 10k
+Rql2 qlb latch 100k
+Dzl zl len BZX84C8V2L
+Rlen p12 len 1Meg
+Clen len 0 1u
+Dlf fault_n latch 1N4148
+Rfp p5 fault_n 10k
+Dll led_en latch 1N4148
+Rle p12 led_en 10k
+.include bench_models.lib
+.step param T1 list 0.5 3
+.tran 0 13 0 200u
+.meas tran latch_1ms FIND V(latch) AT={T1+5m}
+.meas tran latch_1s  FIND V(latch) AT={T1+1}
+.meas tran latch_10s FIND V(latch) AT={T1+9.9}
+.meas tran len_10s   FIND V(len) AT={T1+9.9}
+.meas tran iql_10s   FIND Ic(QL) AT={T1+9.9}
+.meas tran ib_10s    FIND Ib(QL) AT={T1+9.9}
+.meas tran latp_10s  FIND V(latp) AT={T1+9.9}
+.backanno
+.end

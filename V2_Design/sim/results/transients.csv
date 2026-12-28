@@ -1,0 +1,13 @@
+case,vin_rms_V,vo_set_V,filter,latch_arming_model,vo_max_V,vo_min_after_50ms_V,vo_end_V,latch_line_min_V,go_first_high_s,i_mains_peak_A,i_inductor_peak_A,surge_after_dropout_peak_A,surge_after_dropout_A2s
+d01_drop45ms_265V_filt0,265,380,original: 2 x 0.47 uF X2,ideal switch,388.5,301.0,383.6,11.7,0.012,99.36,6.95,99.36,2.54
+d02_drop45ms_265V_filt2,265,380,earlier damper 0.47 uF + 22 ohm,ideal switch,389.0,301.0,383.2,11.6,0.012,92.35,8.75,92.35,2.30
+d03_drop85ms_265V_filt0,265,380,original: 2 x 0.47 uF X2,ideal switch,388.5,246.5,383.2,11.7,0.012,163.47,6.97,163.47,7.02
+d04_drop85ms_265V_filt2,265,380,earlier damper 0.47 uF + 22 ohm,ideal switch,388.9,246.5,383.0,11.7,0.012,160.94,6.97,160.94,6.61
+t01_220V_loadsteps,220,360,final (ideal choke),ideal switch,381.9,303.3,368.8,12.0,0.012,46.62,4.04,,
+t02_180V_step_to_360W,180,360,final (ideal choke),ideal switch,370.3,250.9,359.9,12.0,0.013,55.26,5.18,,
+t03_fault_fb_open,220,360,final (ideal choke),transistor level,388.7,303.3,383.8,11.7,0.012,46.75,6.91,,
+t04_fault_fb_open_nodyn,220,360,final (ideal choke),transistor level,394.0,303.3,306.3,0.2,0.012,46.74,6.91,,
+t05_brownout,220,360,final (ideal choke),ideal switch,363.7,189.8,360.0,6.2,0.012,64.67,4.23,,
+u01_plugin_220V_360W,220,360,final (ideal choke),transistor level,364.8,261.0,360.0,11.7,1.135,18.45,,,
+u02_plugin_265V_100W,265,380,final (ideal choke),ideal switch,381.5,338.3,380.0,11.7,1.135,22.20,,,
+b01_dc72_bringup,72 DC,151,final (ideal choke),transistor level,151.3,69.1,150.7,12.0,1.135,5.96,,,
