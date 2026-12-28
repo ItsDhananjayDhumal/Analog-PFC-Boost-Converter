@@ -1,8 +1,0 @@
-# versions used for the published results (Python 3.12)
-numpy==2.2.6
-matplotlib==3.10.7
-schemdraw==0.23
-# only needed to rebuild the report PDF
-Markdown==3.11.4
-latex2mathml==3.81.1
-PyMuPDF==2.1
